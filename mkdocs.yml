@@ -1,0 +1,35 @@
+site_name: Your project name 
+nav:
+  - Home: 'index.md'
+  - Business Process:
+    - Business Process Summary: 'Business_Process/business_process_summary.md'
+    - Relevant Terminology: 'Business_Process/relevant_terminology.md'
+    - High Level Process: 'Business_Process/high_level_process.md'
+    - Definitions of Metrics: 'Business_Process/definitions_of_metrics.md'
+    - Final Goal of the Model: 'Business_Process/final_goal_of_the_model.md'
+    - Where the Model is Used: 'Business_Process/where_the_model_is_used.md'
+    - Functional E2E Architecture: 'Business_Process/functional_e2e_architecture.md'
+  - Data: 
+    - Raw Data: 'Data/raw_data.md'
+    - Cleaning: 'Data/cleaning.md'
+    - Features Engineering: 'Data/features_engineering.md'
+    - Outputs: 'Data/outputs.md'
+  - EDA:
+    - EDA Summary: 'EDA/eda_summary.md'
+    - EDA 1: 'EDA/eda_outputs_1.md'
+    - EDA 2: 'EDA/eda_outputs_2.md'
+  - Modelling:
+    - Modelling Summary: 'Modelling/modelling_summary.md'
+    - High Level Comparison: 'Modelling/high_level_comparison.md'
+    - Model A:
+      - Transformation A: 'Modelling/Model_A/transformation_a.md'
+      - Features: 'Modelling/Model_A/features.md'
+      - Training Strategy: 'Modelling/Model_A/training_strategy.md'
+      - Performance: 'Modelling/Model_A/performance.md'
+  - Model Life Cycle:
+    - Model Life Cycle: 'Model_Life_Cycle/model_life_cycle.md'
+    - Monitoring: 'Model_Life_Cycle/monitoring.md'
+    - Alerts: 'Model_Life_Cycle/alerts.md'
+    - Re-training Strategies: 'Model_Life_Cycle/re-training_strategies.md'
+    - Evaluation Strategies: 'Model_Life_Cycle/evaluation_strategies.md'
+theme: readthedocs

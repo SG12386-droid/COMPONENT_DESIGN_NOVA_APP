@@ -1,0 +1,9 @@
+GLOBAL_PARAMETER: "This a global conf among all workflows"
+
+targets:
+  lab-personal:
+    paramA: "This parameter is only used when deploying the workflow with lab-personal target"
+  lab:
+    paramA: "This parameter is only used when deploying the workflow with the lab target"
+  int:
+    paramA: "This parameter is only used when deploying the workflow with the int target"

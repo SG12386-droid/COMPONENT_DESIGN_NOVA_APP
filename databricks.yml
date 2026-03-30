@@ -1,0 +1,282 @@
+bundle:
+  name: COMPONENTDESIGN_NOVA_APP
+  databricks_cli_version: ">= 0.236.0, <= 0.255.0"
+  
+include:
+  - resources/workflows.yml
+  - resources/catalog.yml
+  - resources/experiments.yml
+  - resources/app.yml
+
+
+artifacts:
+  COMPONENTDESIGN_NOVA_APP:
+    type: whl
+    path: .
+    build: |
+      # Create backup
+      cp pyproject.toml pyproject.toml.bak
+
+      # Get current date in a cross-platform way
+      if [ "$(uname)" = "Darwin" ] || [ "$(uname)" = "Linux" ]; then
+        current_date=$(date +"%Y%m%d%H%M%S")
+      else
+        # Windows - using PowerShell
+        current_date=$(powershell -Command "Get-Date -Format 'yyyyMMddHHmmss'")
+      fi
+
+      project_name=COMPONENTDESIGN_NOVA_APP
+      new_project_name="${project_name}_${current_date}"
+
+      # Cross-platform sed command
+      if [ "$(uname)" = "Darwin" ]; then
+        # macOS requires an empty string after -i
+        sed -i '' "s/^name = \".*\"/name = \"$new_project_name\"/" pyproject.toml
+      elif [ "$(uname)" = "Linux" ]; then
+        # Linux doesn't require the empty string
+        sed -i "s/^name = \".*\"/name = \"$new_project_name\"/" pyproject.toml
+      else
+        # Windows - using PowerShell
+        powershell -Command "(Get-Content pyproject.toml) -replace '^name = .*$', 'name = \"$new_project_name\"' | Set-Content pyproject.toml"
+      fi
+
+      # Build the wheel
+      poetry build -f wheel
+
+      # Restore original pyproject.toml and cleanup
+      cp pyproject.toml.bak pyproject.toml
+      rm pyproject.toml.bak
+
+
+targets:
+  # The 'lab-personal' target, used for development purposes.
+  # Whenever a developer deploys using 'lab-personal', they get their own copy.
+  lab-personal:
+    # We use 'mode: development' to make sure everything deployed to this target gets a prefix
+    # like '[dev my_user_name]'. Setting this mode also disables any schedules and
+    # automatic triggers for jobs and enables the 'development' mode for Delta Live Tables pipelines.
+    mode: development
+    default: true
+    workspace:
+      host: "https://adb-5678659344564033.13.azuredatabricks.net"
+    variables:
+      role: "${workspace.current_user.userName}"
+      technical-account: "MZPSNFLB@inetpsa.com"
+      cluster-policy-id-single-node: "E963C085DA001473"
+      cluster-policy-id-multi-node: "E963C085DA001472"
+      permission-level-workflow: "CAN_VIEW"
+      permission-level-experiment: "CAN_READ"
+      secrets-scope-azure: LakeHouseKVLab
+      secrets-scope-databricks: Datalab
+      mlflow-experiment-name: ${workspace.artifact_path}/[dev ${workspace.current_user.short_name}] ${bundle.name}
+      warehouse_id: "d523a4cf58739a90"
+      node_type_id: "Standard_D4ds_v5"
+
+  lab:
+    workspace:
+      host: "https://adb-5678659344564033.13.azuredatabricks.net"
+      root_path: "/${var.business-domain}/${bundle.name}/${bundle.target}"
+    variables:
+      role: "ZSNF.${var.business-domain}dtsana"
+      technical-account: "MZPSNFLB@inetpsa.com"
+      cluster-policy-id-single-node: "E963C085DA001473"
+      cluster-policy-id-multi-node: "E963C085DA001472"
+      permission-level-workflow: "CAN_VIEW"
+      permission-level-experiment: "CAN_READ"
+      secrets-scope-azure: LakeHouseKVLab
+      secrets-scope-databricks: Datalab
+      mlflow-experiment-name: ${workspace.artifact_path}/${bundle.name}
+      warehouse_id: "d523a4cf58739a90"
+      node_type_id: "Standard_D4ds_v5"
+
+  dev:
+    mode: development
+    workspace:
+      host: "https://adb-5892847438956009.9.azuredatabricks.net"
+    variables:
+      role: "${workspace.current_user.userName}"
+      technical-account: "MZPSNFIB@inetpsa.com"
+      cluster-policy-id-single-node: "001926543AB5BDEC"
+      cluster-policy-id-multi-node: "0009AC41538D0E3E"
+      permission-level-workflow: "CAN_VIEW"
+      permission-level-experiment: "CAN_READ"
+      secrets-scope-azure: "LakeHouseKVStage"
+      secrets-scope-databricks: "${var.business-domain}-Stage"
+      mlflow-experiment-name: ${workspace.artifact_path}/[dev ${workspace.current_user.short_name}] ${bundle.name}
+      warehouse_id: "a4f9ac72a2911850"
+      node_type_id: "Standard_D4ds_v5"
+
+  int:
+    workspace:
+      host: "https://adb-5892847438956009.9.azuredatabricks.net"
+      root_path: "/${var.business-domain}/${bundle.name}/${bundle.target}"
+    variables:
+      role: "${var.business-domain}-Stage"
+      technical-account: "MZPSNFIB@inetpsa.com"
+      cluster-policy-id-single-node: "001926543AB5BDEC"
+      cluster-policy-id-multi-node: "0009AC41538D0E3E"
+      permission-level-workflow: "CAN_MANAGE_RUN"
+      permission-level-experiment: "CAN_MANAGE"
+      secrets-scope-azure: "LakeHouseKVStage"
+      secrets-scope-databricks: "${var.business-domain}-Stage"
+      mlflow-experiment-name: ${workspace.artifact_path}/${bundle.name}-integration-test
+      warehouse_id: "a4f9ac72a2911850"
+      node_type_id: "Standard_D4ds_v5"
+
+  stage:
+    mode: production
+    git:
+      branch: stage
+    run_as:
+      user_name: "${workspace.current_user.userName}"
+    workspace:
+      host: "https://adb-5892847438956009.9.azuredatabricks.net"
+      root_path: "/${var.business-domain}/${bundle.name}/${bundle.target}"
+    variables:
+      role: "${var.business-domain}-Stage"
+      technical-account: "MZPSNFIB@inetpsa.com"
+      cluster-policy-id-single-node: "001926543AB5BDEC"
+      cluster-policy-id-multi-node: "0009AC41538D0E3E"
+      permission-level-workflow: "CAN_MANAGE_RUN"
+      permission-level-experiment: "CAN_MANAGE"
+      secrets-scope-azure: "LakeHouseKVStage"
+      secrets-scope-databricks: "${var.business-domain}-Stage"
+      mlflow-experiment-name: ${workspace.artifact_path}/${bundle.name}
+      warehouse_id: "a4f9ac72a2911850"
+      node_type_id: "Standard_D4ds_v5"
+
+  prod:
+    mode: production
+    git:
+      branch: prod
+    run_as:
+      user_name: "${workspace.current_user.userName}"
+    workspace:
+      host: "https://adb-8450873647930949.9.azuredatabricks.net"
+      root_path: "/${var.business-domain}/${bundle.name}/${bundle.target}"
+    variables:
+      role: "${var.business-domain}-Prod"
+      technical-account: "MZPSNFIB@inetpsa.com"
+      cluster-policy-id-single-node: "0014DA92CA4CBC38"
+      cluster-policy-id-multi-node: "000F47E8E645E57E"
+      permission-level-workflow: "CAN_MANAGE_RUN"
+      permission-level-experiment: "CAN_MANAGE"
+      secrets-scope-azure: "LakeHouseKVProd"
+      secrets-scope-databricks: "${var.business-domain}-Prod"
+      mlflow-experiment-name: ${workspace.artifact_path}/${bundle.name}
+      warehouse_id: "6b5af740b386f877"
+      node_type_id: "Standard_D4ds_v5"
+      
+  int_secondary:
+    workspace:
+      host: "https://stellantis-ict-stage.cloud.databricks.com/"
+      root_path: "/${secondary-business-domain}/${bundle.name}/${bundle.target}"
+    variables:
+      role: "stage-${secondary-business-domain}-users"
+      technical-account: "XXXXXXXX@inetpsa.com"
+      cluster-policy-id-single-node: "XXXXXXXXXXXXXXX"
+      cluster-policy-id-multi-node: "XXXXXXXXXXXXXXX"
+      permission-level-workflow: "CAN_MANAGE_RUN"
+      permission-level-experiment: "CAN_MANAGE"
+      secrets-scope-databricks: "${secondary-business-domain}_stage"
+      mlflow-experiment-name: ${workspace.artifact_path}/${bundle.name}-integration-test
+      warehouse_id: "da7f5d2789d937bb"
+      node_type_id: "m4.xlarge"
+        
+  stage_secondary:
+    mode: production
+    git:
+      branch: stage
+    run_as:
+      user_name: "${workspace.current_user.userName}"
+    workspace:
+      host: "https://stellantis-ict-stage.cloud.databricks.com/"
+      root_path: "/${secondary-business-domain}/${bundle.name}/${bundle.target}"
+    variables:
+      role: "stage-${secondary-business-domain}-users"
+      technical-account: "XXXXXXXX@inetpsa.com"
+      cluster-policy-id-single-node: "XXXXXXXXXXXXXXX"
+      cluster-policy-id-multi-node: "XXXXXXXXXXXXXXX"
+      permission-level-workflow: "CAN_MANAGE_RUN"
+      permission-level-experiment: "CAN_MANAGE"
+      secrets-scope-databricks: "${secondary-business-domain}_stage"
+      mlflow-experiment-name: ${workspace.artifact_path}/${bundle.name}
+      warehouse_id: "da7f5d2789d937bb"
+      node_type_id: "m4.xlarge"
+
+variables:
+  business-domain:
+    description: Business domain of the project, it follows the Lakehouse documentation.
+    default: "ENG"
+  secondary-business-domain:
+    description: Secondary Business domain of the project, it follows the Lakehouse documentation.
+    default: "XXX"
+  technical-account:
+    description: Technical account use for databricks and snowflake
+    default: "MUST-BE-DEFINED-IN-TARGETS"
+
+  ######################
+  # Databricks variables
+  catalog:
+    description: Name of the catalog, depends on the business domain and the target. Look at catalog.yml
+    default: "MUST-BE-DEFINED-IN-CATALOG-CONFIG"
+  schema:
+    description: Name of the schema, it's basically the name of the project. Look at catalog.yml
+    default: "MUST-BE-DEFINED-IN-CATALOG-CONFIG"
+  landingzone:
+    description: path of the landingzone, depends on the business domain and the tarhet. Look at catalog.yml
+    default: "MUST-BE-DEFINED-IN-CATALOG-CONFIG"
+  cluster-policy-id-single-node:
+    description: ID Code of the databricks cluster policy for single node
+    default: "MUST-BE-DEFINED-IN-TARGETS"
+  cluster-policy-id-multi-node:
+    description: ID Code of the databricks cluster policy for multi node
+    default: "MUST-BE-DEFINED-IN-TARGETS"
+  role:
+    description: Role of the user in the project
+    default: "MUST-BE-DEFINED-IN-TARGETS"
+  permission-level-workflow:
+    description: Permission level of the workflow 
+    default: "MUST-BE-DEFINED-IN-TARGETS"
+  permission-level-experiment:
+    description: Permission level of the experiment
+    default: "MUST-BE-DEFINED-IN-TARGETS"
+  secrets-scope-azure:
+    description: Secrets scope with Azure Backend
+    default: "MUST-BE-DEFINED-IN-TARGETS"
+  secrets-scope-databricks:
+    description: Secrets scope with Azure Backend
+    default: "MUST-BE-DEFINED-IN-TARGETS"
+  warehouse_id:
+    description: Main warehouse id to compute SQL QUERIES
+    default: "MUST-BE-DEFINED-IN-TARGETS"
+  mlflow-experiment-name:
+    description: Path to mlflow experiment, must be same as in experiments.yml
+    default: "MUST-BE-DEFINED-IN-TARGETS"
+  node_type_id:
+    description: Name of the node type id, depends on the region  
+    default: "MUST-BE-DEFINED-IN-TARGETS"
+
+  #####################
+  # Snowflake variables
+  snfurl:
+    description: Url of the snowflake account
+    default: "rr67688.north-europe.azure.snowflakecomputing.com"
+  snfuser:
+    description: Snowflake user id, should be a technical account
+    default: "${var.technical-account}"
+  snfscope:
+    description: Snowflake scope
+    default: "MUST-BE-DEFINED-IN-CATALOG"
+  snfrole:
+    description: Snowflake role
+    default: "MUST-BE-DEFINED-IN-CATALOG"
+  snfwarehouse:
+    description: Snowflake warehouse id
+    default: "MUST-BE-DEFINED-IN-CATALOG"
+  snfdatabase:
+    description: Snowflake database to write in
+    default: "MUST-BE-DEFINED-IN-CATALOG"
+  snfschema:
+    description: Snowflake schema to write in
+    default: "MUST-BE-DEFINED-IN-CATALOG"

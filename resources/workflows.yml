@@ -1,0 +1,146 @@
+resources:
+  jobs:
+
+    # The number of workflows doesn't have to change
+    # The name of the workflow neither because it's related to the CI/CD
+
+    # This job has to contain your data processing, feature engineering and training
+    training_job:
+      name: COMPONENTDESIGN_NOVA_APP_training
+
+      job_clusters:
+        - job_cluster_key: job_cluster_single_node
+          new_cluster:
+            spark_version: "15.4.x-scala2.12"
+            node_type_id: "${var.node_type_id}"
+            policy_id: "${var.cluster-policy-id-single-node}"
+            data_security_mode: "SINGLE_USER"
+            spark_conf:
+              spark.databricks.cluster.profile: "singleNode"
+              spark.master: "local[*]"
+            custom_tags:
+              "ResourceClass": "SingleNode"
+
+      tags:
+        project: "${bundle.name}"
+        target: "${bundle.target}"
+        project_type: "GenAI"
+
+      tasks:
+        - task_key: train_task
+          job_cluster_key: job_cluster_single_node
+          spark_python_task:
+            python_file: ../src/COMPONENTDESIGN_NOVA_APP/workflows/first_workflow/hello_world.py
+            parameters: [
+              "--global-conf-file", "${workspace.file_path}/src/conf/workflows/global.yml",
+              "--task-conf-file", "${workspace.file_path}/src/conf/workflows/first_workflow/hello_world.yml",
+              "--target", "${bundle.target}",
+              "--schema", "${var.schema}",
+              "--catalog", "${var.catalog}",
+              "--role", "${var.role}",
+              "--landingzone", "${var.landingzone}",
+              "--mlflow-experiment-name", "${var.mlflow-experiment-name}",
+            ]
+          libraries:
+            - whl: ../dist/*.whl
+
+    # This job has to contain the inference from a batch of data and model
+    # inference_job:
+    #   name: COMPONENTDESIGN_NOVA_APP_inference
+
+    # This job is only used by the CICD for the end to end tests
+    # integration_tests_job:
+    #   name: COMPONENTDESIGN_NOVA_APP_integration_tests
+
+# Jobs permissions management
+
+targets:
+  lab:
+    resources:
+      jobs:
+        training_job:
+          permissions:
+            - group_name: "${var.role}"
+              level: "${var.permission-level-workflow}"
+        # Add your other workflows with the same group_name/level of permissions
+
+  int:
+    resources:
+      jobs:
+        training_job:
+          name: COMPONENTDESIGN_NOVA_APP_training_integration_test
+          permissions:
+            - group_name: "${var.role}"
+              level: "${var.permission-level-workflow}"
+          tasks:
+            - task_key: train_task
+              spark_python_task:
+                python_file: ../tests/integration/workflows/first_workflow/hello_world.py
+                parameters: [
+                  "--global-conf-file", "${workspace.file_path}/tests/integration/conf/workflows/global.yml",
+                  "--task-conf-file", "${workspace.file_path}/tests/integration/conf/workflows/first_workflow/hello_world.yml",
+                  "--mlflow-experiment-name", "${var.mlflow-experiment-name}",
+                ]
+
+  stage:
+    resources:
+      jobs:
+        training_job:
+          permissions:
+            - group_name: "${var.role}"
+              level: "${var.permission-level-workflow}"
+        # Add your other workflows with the same group_name/level of permissions
+
+  int_secondary:
+    resources:
+      jobs:
+        training_job:
+          name: COMPONENTDESIGN_NOVA_APP_training_integration_test
+          permissions:
+            - group_name: "${var.role}"
+              level: "${var.permission-level-workflow}"
+          tasks:
+            - task_key: train_task
+              spark_python_task:
+                python_file: ../tests/integration/workflows/first_workflow/hello_world.py
+                parameters: [
+                  "--global-conf-file", "${workspace.file_path}/tests/integration/conf/workflows/global.yml",
+                  "--task-conf-file", "${workspace.file_path}/tests/integration/conf/workflows/first_workflow/hello_world.yml",
+                  "--mlflow-experiment-name", "${var.mlflow-experiment-name}",
+                ]
+
+  stage_secondary:
+    resources:
+      jobs:
+        training_job:
+          permissions:
+            - group_name: "${var.role}"
+              level: "${var.permission-level-workflow}"
+        # Add your other workflows with the same group_name/level of permissions
+
+  # prod:
+  #   resources:
+  #     jobs:
+  #       training_job:
+  #         permissions:
+  #           - group_name: "${var.role}"
+  #             level: "${var.permission-level-workflow}"
+  #       inference_job:
+  #         permissions:
+  #           - group_name: "${var.role}"
+  #             level: "${var.permission-level-workflow}"
+  prod:
+    resources:
+      jobs:
+        training_job:
+          permissions:
+            - group_name: "${var.role}"
+              level: "${var.permission-level-workflow}"
+            - group_name: "ZSNF.ENGaiops"
+              level: "CAN_VIEW"
+        inference_job:
+          permissions:
+            - group_name: "${var.role}"
+              level: "${var.permission-level-workflow}"
+            - group_name: "ZSNF.ENGaiops"
+              level: "CAN_VIEW"

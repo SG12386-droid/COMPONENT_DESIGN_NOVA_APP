@@ -1,0 +1,8 @@
+command:
+  - "streamlit"
+  - "run"
+  - "apps/hello_world.py"
+
+env:
+  - name: TEST_VARIABLE
+    value: "my test app"

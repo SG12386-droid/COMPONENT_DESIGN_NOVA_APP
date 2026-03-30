@@ -1,0 +1,10 @@
+[run]
+omit =
+    */src/COMPONENTDESIGN_NOVA_APP/__init__.py
+    */src/COMPONENTDESIGN_NOVA_APP/alerts.py
+    */src/COMPONENTDESIGN_NOVA_APP/common.py
+    */src/COMPONENTDESIGN_NOVA_APP/data.py
+    */src/COMPONENTDESIGN_NOVA_APP/ml.py
+    */src/COMPONENTDESIGN_NOVA_APP/monitor.py
+    */src/notebook/*
+    */src/conf/*

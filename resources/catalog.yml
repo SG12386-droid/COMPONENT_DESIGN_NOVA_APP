@@ -1,0 +1,100 @@
+targets:
+  lab-personal:
+    variables:
+      catalog: labcatalog
+      schema: "${workspace.current_user.short_name}"
+      landingzone: "/Volumes/labcatalog/${workspace.current_user.short_name}/my_volume/"
+      # model-name: ${bundle.name}
+
+      # Snowflake Variables
+      snfscope: LakeHouseKVLab
+      snfrole: ZSNF.ENGDTSANA
+      snfwarehouse: WH_LAB_USER
+
+
+  lab:
+    variables:
+      # Databricks variables
+      catalog: eng_lab
+      schema: COMPONENTDESIGN_NOVA_APP
+      landingzone: "abfss://${var.business-domain}-lab@landingzonestlastage.dfs.core.windows.net/data/standard/"
+      # model-name: ${bundle.name}
+
+      # Snowflake Variables
+      snfscope: LakeHouseKVLab
+      snfrole: ZSNF.ENGDTSANA
+      snfwarehouse: WH_LAB_USER
+
+
+  dev:
+    variables:
+      # Databricks variables
+      catalog: eng_stage
+      schema: ${workspace.current_user.short_name}_COMPONENTDESIGN_NOVA_APP
+      landingzone: "abfss://${var.business-domain}@landingzonestlastage.dfs.core.windows.net/data/standard/"
+      # model-name: ${bundle.name}
+
+      # Snowflake Variables
+      snfscope: LakeHouseKVStage
+      snfrole: ZSNF.ENGITDEV
+      snfwarehouse: WH_TRF_eng_CLUSTER
+      # Writing purpose
+      snfdatabase: DB_TL_ENG_S
+      snfschema: ${workspace.current_user.short_name}_TL_ENG
+
+  int:
+    variables:
+      # Databricks variables
+      catalog: eng_stage
+      schema: COMPONENTDESIGN_NOVA_APP_integration_test
+      landingzone: "abfss://${var.business-domain}@landingzonestlastage.dfs.core.windows.net/data/standard/"
+      # model-name: ${bundle.name}
+
+      # Snowflake Variables
+      snfscope: LakeHouseKVStage
+      snfrole: ZSNF.ENGAPPING
+      snfwarehouse: WH_SBI_ENG_CLUSTER
+      # Writing purpose
+      snfdatabase: DB_TL_ENG_S
+      snfschema: TL_ENG
+
+  stage:
+    variables:
+      # Databricks variables
+      catalog: eng_stage
+      schema: COMPONENTDESIGN_NOVA_APP
+      landingzone: "abfss://${var.business-domain}@landingzonestlastage.dfs.core.windows.net/data/standard/"
+      # model-name: ${bundle.name}
+
+      # Snowflake Variables
+      snfscope: LakeHouseKVStage
+      snfrole: ZSNF.ENGAPPING
+      snfwarehouse: WH_SBI_ENG_CLUSTER
+      # Writing purpose
+      snfdatabase: DB_TL_ENG_S
+      snfschema: TL_ENG
+
+
+  prod:
+    variables:
+      # Databricks variables
+      catalog: eng
+      schema: COMPONENTDESIGN_NOVA_APP
+      landingzone: "abfss://${var.business-domain}@landingzonestlas.dfs.core.windows.net/data/standard/"
+      # model-name: ${bundle.name}
+
+  int_secondary:
+    variables:
+      # Databricks variables
+      catalog: ${var.secondary-business-domain}
+      schema: COMPONENTDESIGN_NOVA_APP
+      landingzone: "abfss://${var.secondary-business-domain}@landingzonestlas.dfs.core.windows.net/data/standard/"
+      # model-name: ${bundle.name}
+      
+  stage_secondary:
+    variables:
+      # Databricks variables
+      catalog: ${var.secondary-business-domain}
+      schema: COMPONENTDESIGN_NOVA_APP
+      landingzone: "abfss://${var.secondary-business-domain}@landingzonestlas.dfs.core.windows.net/data/standard/"
+      # model-name: ${bundle.name}

@@ -1,0 +1,36 @@
+# targets:
+#   lab-personal:
+#     resources:
+#       apps:
+#         app:
+#           name: 'lab-eng-xxxxxxxxx' # Replace xxxxxxxx with your APP name
+#           source_code_path: '/Workspace/Users/'
+#           description: 'A Databricks app'
+#   lab:
+#     resources:
+#       apps:
+#         app:
+#           name: 'lab-eng-xxxxxxxxx' # Replace xxxxxxxx with your APP name'
+#           source_code_path: '/Workspace/Users/'
+#           description: 'A Databricks app'
+#   dev:
+#     resources:
+#       apps:
+#         app:
+#           name: 'stage-eng-xxxxxxxxx' # Replace xxxxxxxx with your APP name
+#           source_code_path: '/Workspace/Users/'
+#           description: 'A Databricks app'
+#   stage:
+#     resources:
+#       apps:
+#         app:
+#           name: 'stage-eng-xxxxxxxxx' # Replace xxxxxxxx with your APP name
+#           source_code_path: '/Workspace/Users/'
+#           description: 'A Databricks app'
+#   prod:
+#     resources:
+#       apps:
+#         app:
+#           name: 'prod-eng-xxxxxxxxx' # Replace xxxxxxxx with your APP name
+#           source_code_path: '/Workspace/Users/'
+#           description: 'A Databricks app'

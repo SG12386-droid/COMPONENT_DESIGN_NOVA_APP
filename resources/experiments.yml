@@ -1,0 +1,33 @@
+# Uncomment if you need to create mlflow experiments
+
+# resources:
+#   experiments:
+#     mlflow-experiment:
+#       name: ${workspace.artifact_path}/${bundle.name}
+
+
+# Experiments permissions management
+
+# targets:
+#   lab:
+#     resources:
+#       experiments:
+#         mlflow-experiment:
+#           permissions:
+#             - group_name: "${var.role}"
+#               level: "${var.permission-level-experiment}"
+#   int:
+#     resources:
+#       experiments:
+#         mlflow-experiment:
+#           name: ${workspace.artifact_path}/${bundle.name}-integration-test
+#           permissions:
+#             - group_name: "${var.role}"
+#               level: "${var.permission-level-experiment}"
+#   stage:
+#     resources:
+#       experiments:
+#         mlflow-experiment:
+#           permissions:
+#             - group_name: "${var.role}"
+#               level: "${var.permission-level-experiment}"

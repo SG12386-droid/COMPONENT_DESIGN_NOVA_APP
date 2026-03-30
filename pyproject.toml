@@ -1,0 +1,58 @@
+[tool.pytest.ini_options]
+testpaths = "tests" 
+pythonpath = "src"  
+    
+     
+[tool.poetry]       
+name = "COMPONENTDESIGN_NOVA_APP"         
+version = "1"   
+description = ""        
+authors = ["Your Name <you@example.com>"]  
+readme = "README.md"
+packages = [{include = "COMPONENTDESIGN_NOVA_APP", from = "src"}] 
+   
+[tool.poetry.dependencies]
+python = ">=3.10,<3.13" 
+pyyaml = "*"
+loguru = ">=0.7.2"  
+databricks-sdk = ">=0.28"
+pandas = "*"
+numpy = "*"
+mlflow = {extras = ["databricks"], version = ">=2.11"}
+# Uncomment the following ML libraries if needed
+# giskard = ">=2.14.0"
+# scikit-learn = "*"
+# websockets = "==13.1.0"
+# langchain = "==0.2.9"
+  
+[tool.poetry.group.local.dependencies]
+mkdocs = "^1.6.1"
+databricks-connect = "14.3"
+flake8 = "^7.1.1"
+flake8-pyproject = "^1.2.3"
+invoke = "^2.2.0"
+isort = "^5.13.2"
+mypy = "^1.12.0"
+pre-commit = "^4.0.1"
+
+[tool.poetry.group.test.dependencies]
+pytest = "*"
+pytest-cov = "*"
+chispa = "*"
+giskard = "^2.14.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+
+# Flake8 configuration (since flake8-pyproject is used)
+[tool.flake8]
+max-line-length = 88
+extend-ignore = "E203"
+exclude = [".git", "__pycache__", "build", "dist"]
+ 
+# Isort configuration
+[tool.isort]
+profile = "black"
+line_length = 88
